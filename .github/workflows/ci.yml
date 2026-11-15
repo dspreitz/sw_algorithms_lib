@@ -39,9 +39,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       # SIL and the flight test (larus-breeze/sw_tools#49). The flight logs are
-      # in a private repository for now; reading them needs the secret
-      # FLIGHT_DATA_TOKEN (fine-grained token, contents read-only on that
-      # repository). Without the secret the job is skipped.
+      # public release assets, checked against the SHA256 in
+      # flight_reference.json by the test itself.
       SW_TOOLS_REPO: dspreitz/sw_tools
       SW_TOOLS_REF: test/flight-regression
       FLIGHT_DATA_REPO: dspreitz/larus_flight_data
@@ -85,12 +84,8 @@ jobs:
         id: download
         if: steps.cache.outputs.cache-hit != 'true'
         env:
-          GH_TOKEN: ${{ secrets.FLIGHT_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "FLIGHT_DATA_TOKEN is not set: the SIL flight test is skipped." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           gh release download "$FLIGHT_DATA_TAG" -R "$FLIGHT_DATA_REPO" -D flight_data -p '*.lrsx'
           echo "downloaded=true" >> "$GITHUB_OUTPUT"
 
